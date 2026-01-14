@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录 - 图书馆座位预约系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>📜 历史记录</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <h3>所有学习记录</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>学生</th>
+                        <th>学院</th>
+                        <th>座位</th>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>时长 (分钟)</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <!-- JS填充 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        const historyBody = document.getElementById('historyBody');
+        
+        function renderHistory() {
+            const records = DataManager.getHistory();
+            
+            if (records.length === 0) {
+                historyBody.innerHTML = '<tr><td colspan="6" style="text-align:center">暂无记录</td></tr>';
+                return;
+            }
+
+            historyBody.innerHTML = records.map(r => `
+                <tr>
+                    <td>${r.userName}</td>
+                    <td>${r.college}</td>
+                    <td>${r.seatName}</td>
+                    <td>${new Date(r.startTime).toLocaleString()}</td>
+                    <td>${new Date(r.endTime).toLocaleString()}</td>
+                    <td>${r.duration}</td>
+                </tr>
+            `).join('');
+        }
+
+        renderHistory();
+    </script>
+</body>
+</html>

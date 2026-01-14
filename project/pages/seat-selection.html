@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选座 - 图书馆座位预约系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>🪑 预约选座</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                    <li><a href="my-status.html">我的状态</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <div class="floor-selector" id="floorSelector">
+                <!-- JS生成楼层按钮 -->
+            </div>
+
+            <div id="seatMapContainer">
+                <h3 id="currentFloorName">请选择楼层</h3>
+                <div class="seat-map" id="seatMap">
+                    <!-- JS生成座位 -->
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 20px; justify-content: center;">
+                    <div style="display: flex; align-items: center; gap: 5px;"><div class="seat available" style="width: 20px; height: 20px;"></div> 可用</div>
+                    <div style="display: flex; align-items: center; gap: 5px;"><div class="seat occupied" style="width: 20px; height: 20px;"></div> 占用</div>
+                    <div style="display: flex; align-items: center; gap: 5px;"><div class="seat temp-leave" style="width: 20px; height: 20px;"></div> 暂离</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        const floorSelector = document.getElementById('floorSelector');
+        const seatMap = document.getElementById('seatMap');
+        const currentFloorName = document.getElementById('currentFloorName');
+        let currentFloorLevel = 1;
+
+        function initFloors() {
+            const floors = DataManager.getFloors();
+            floorSelector.innerHTML = '';
+            
+            floors.forEach((floor, index) => {
+                const btn = document.createElement('button');
+                btn.className = `floor-btn ${index === 0 ? 'active' : ''}`;
+                btn.textContent = floor.name;
+                btn.onclick = () => switchFloor(floor.level, btn);
+                floorSelector.appendChild(btn);
+            });
+            
+            renderSeats(floors[0]);
+        }
+
+        function switchFloor(level, btn) {
+            currentFloorLevel = level;
+            // 更新按钮样式
+            document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // 渲染座位
+            const floor = DataManager.getFloor(level);
+            renderSeats(floor);
+        }
+
+        function renderSeats(floor) {
+            currentFloorName.textContent = floor.name;
+            seatMap.innerHTML = '';
+            seatMap.className = `seat-map floor-${floor.level}`; // 应用特定楼层样式
+            
+            // 设置Grid布局
+            seatMap.style.gridTemplateColumns = `repeat(${floor.cols}, 1fr)`;
+
+            floor.seats.forEach(seat => {
+                const seatEl = document.createElement('div');
+                seatEl.className = `seat ${seat.status}`;
+                seatEl.textContent = `${seat.row+1}-${seat.col+1}`;
+                
+                if (seat.status === 'available') {
+                    seatEl.onclick = () => handleBookSeat(seat.id);
+                }
+                
+                seatMap.appendChild(seatEl);
+            });
+        }
+
+        function handleBookSeat(seatId) {
+            if (confirm('确定要预约这个座位吗？')) {
+                const result = DataManager.bookSeat(seatId);
+                if (result.success) {
+                    alert('预约成功！');
+                    window.location.href = 'my-status.html';
+                } else {
+                    alert(result.message);
+                }
+            }
+        }
+
+        // 初始化
+        if (!DataManager.getCurrentUser()) {
+            alert('请先登录');
+            window.location.href = '../index.html';
+        } else {
+            initFloors();
+        }
+    </script>
+</body>
+</html>

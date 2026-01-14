@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的状态 - 图书馆座位预约系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>⏱️ 我的状态</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                    <li><a href="seat-selection.html">选座</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <div id="statusContainer" class="status-card">
+                <!-- JS动态内容 -->
+                正在加载...
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        const statusContainer = document.getElementById('statusContainer');
+        let timerInterval;
+
+        function renderStatus() {
+            const seat = DataManager.getUserSeat();
+            
+            if (!seat) {
+                statusContainer.innerHTML = `
+                    <h2>您当前没有预约座位</h2>
+                    <p>快去选个座位开始学习吧！</p>
+                    <a href="seat-selection.html" class="btn btn-primary" style="margin-top:20px; display:inline-block; text-decoration:none;">去选座</a>
+                `;
+                return;
+            }
+
+            const now = new Date().getTime();
+            const duration = Math.floor((now - seat.startTime) / 1000 / 60); // 分钟
+            
+            let statusText = '正在学习中';
+            let actionBtnText = '暂时离开';
+            let actionBtnClass = 'btn-warning';
+            
+            if (seat.status === 'temp-leave') {
+                statusText = '暂时离开中 (座位保留)';
+                actionBtnText = '我回来了';
+                actionBtnClass = 'btn-success';
+            }
+
+            statusContainer.innerHTML = `
+                <h2>当前座位: ${seat.floorName} - ${seat.row+1}排${seat.col+1}座</h2>
+                <div class="timer" id="timerDisplay">${formatTime(duration)}</div>
+                <p>状态: ${statusText}</p>
+                <div style="margin-top: 30px; display: flex; gap: 20px; justify-content: center;">
+                    <button class="btn ${actionBtnClass}" onclick="handleTempLeave()">${actionBtnText}</button>
+                    <button class="btn btn-danger" onclick="handleLeave()">结束学习 (离开)</button>
+                </div>
+            `;
+        }
+
+        function formatTime(minutes) {
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            return `${h}小时 ${m}分钟`;
+        }
+
+        function handleTempLeave() {
+            const result = DataManager.tempLeave();
+            if (result.success) {
+                renderStatus();
+            } else {
+                alert(result.message || '操作失败');
+            }
+        }
+
+        function handleLeave() {
+            if (confirm('确定要结束学习并释放座位吗？')) {
+                const result = DataManager.leaveSeat();
+                if (result.success) {
+                    alert(`学习结束！本次学习时长: ${result.duration}分钟`);
+                    renderStatus();
+                } else {
+                    alert(result.message);
+                }
+            }
+        }
+
+        // 定时更新时间
+        renderStatus();
+        setInterval(() => {
+            const seat = DataManager.getUserSeat();
+            if (seat) {
+                const timerDisplay = document.getElementById('timerDisplay');
+                if (timerDisplay) {
+                    const now = new Date().getTime();
+                    const duration = Math.floor((now - seat.startTime) / 1000 / 60);
+                    timerDisplay.textContent = formatTime(duration);
+                }
+            }
+        }, 60000); // 每分钟更新一次
+
+    </script>
+</body>
+</html>
