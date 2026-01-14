@@ -1,0 +1,268 @@
+:root {
+    --primary-color: #4a90e2;
+    --secondary-color: #f5f6fa;
+    --text-color: #2c3e50;
+    --accent-color: #e74c3c;
+    --success-color: #2ecc71;
+    --warning-color: #f1c40f;
+    --card-bg: rgba(255, 255, 255, 0.9);
+    --bg-image: url('../images/bg-default.jpg'); /* 默认背景 */
+}
+
+/* 主题定义 */
+.theme-default {
+    --bg-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.theme-dark {
+    --primary-color: #3498db;
+    --secondary-color: #2c3e50;
+    --text-color: #ecf0f1;
+    --card-bg: rgba(44, 62, 80, 0.9);
+    --bg-image: linear-gradient(to right, #434343 0%, black 100%);
+}
+
+.theme-nature {
+    --primary-color: #27ae60;
+    --secondary-color: #e8f8f5;
+    --text-color: #145a32;
+    --bg-image: linear-gradient(120deg, #d4fc79 0%, #96e6a1 100%);
+}
+
+.theme-warm {
+    --primary-color: #e67e22;
+    --secondary-color: #fdf2e9;
+    --text-color: #6e2c00;
+    --bg-image: linear-gradient(to top, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-color);
+    background: var(--bg-image);
+    background-size: cover;
+    background-attachment: fixed;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    background-color: var(--card-bg);
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.logo h1 {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+}
+
+nav a:hover, nav a.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.theme-switch select {
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid var(--text-color);
+    background: transparent;
+    color: var(--text-color);
+}
+
+.main-content {
+    background-color: var(--card-bg);
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    min-height: 400px;
+}
+
+/* 首页样式 */
+.login-box {
+    max-width: 400px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.login-box input, .login-box select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.1s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-danger {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.btn-warning {
+    background-color: var(--warning-color);
+    color: #333;
+}
+
+/* 选座页面样式 */
+.floor-selector {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.floor-btn {
+    padding: 8px 15px;
+    border: 1px solid var(--primary-color);
+    background: transparent;
+    color: var(--primary-color);
+    cursor: pointer;
+    border-radius: 20px;
+}
+
+.floor-btn.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+.seat-map {
+    display: grid;
+    gap: 10px;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 10px;
+}
+
+.seat {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.seat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.seat.available {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.seat.occupied {
+    background-color: var(--accent-color);
+    color: white;
+    cursor: not-allowed;
+}
+
+.seat.temp-leave {
+    background-color: var(--warning-color);
+    color: #333;
+}
+
+/* 楼层特色样式 */
+.floor-1 .seat { /* 普通座位 */
+    border-radius: 5px;
+}
+
+.floor-2 .seat { /* 电子阅览室 */
+    border-radius: 2px;
+    width: 60px;
+    height: 40px;
+    border: 2px solid #333;
+}
+
+.floor-3 .seat { /* 沙发 */
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+}
+
+/* 状态页面 */
+.status-card {
+    text-align: center;
+    padding: 40px;
+}
+
+.timer {
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 20px 0;
+}
+
+/* 排行榜表格 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+th {
+    background-color: rgba(0,0,0,0.05);
+    font-weight: bold;
+}

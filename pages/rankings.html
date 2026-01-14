@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排行榜 - 图书馆座位预约系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>🏆 学习排行榜</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">首页</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="showRank('college')">学院排名</button>
+                <button class="btn btn-primary" onclick="showRank('total')">个人总排名</button>
+            </div>
+
+            <div id="rankContainer">
+                <!-- 表格内容 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        const rankContainer = document.getElementById('rankContainer');
+
+        function showRank(type) {
+            const data = DataManager.getRankings();
+            let html = '';
+
+            if (type === 'college') {
+                html = `
+                    <h3>🏛️ 学院内卷榜 (总时长)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>学院名称</th>
+                                <th>总学习时长 (分钟)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.collegeRank.map((item, index) => `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.name}</td>
+                                    <td>${item.totalTime}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                html = `
+                    <h3>👤 学霸总榜 (个人)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>姓名</th>
+                                <th>学院</th>
+                                <th>总学习时长 (分钟)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.totalRank.map((item, index) => `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.name}</td>
+                                    <td>${item.college}</td>
+                                    <td>${item.totalTime}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            rankContainer.innerHTML = html;
+        }
+
+        // 默认显示学院排名
+        showRank('college');
+    </script>
+</body>
+</html>
